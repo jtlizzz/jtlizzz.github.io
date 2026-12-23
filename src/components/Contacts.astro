@@ -1,0 +1,11 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import config from "$config";
+import Icon from "$components/Icon.svelte";
+const { locale } = Astro.props;
+---
+<div class="contacts">
+	<a href="https://github.com/jtlizzz"><Icon name="simple-icons--github" size={17} />GitHub</a>
+	<a href={`mailto:${config.author.email}`}><Icon name="lucide--mail" size={18} />Email</a>
+	<a href={getRelativeLocaleUrl(locale, "/feed.xml")}><Icon name="lucide--rss" size={17} />RSS</a>
+</div>

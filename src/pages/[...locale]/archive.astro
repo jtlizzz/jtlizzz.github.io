@@ -1,0 +1,14 @@
+---
+import config from "$config";
+import ArchiveView from "$components/Archive.astro";
+
+export function getStaticPaths() {
+	return config.i18n.locales.map(locale => ({
+		params: { locale: locale === config.i18n.defaultLocale ? undefined : locale }
+	}));
+}
+
+const { locale = config.i18n.defaultLocale } = Astro.params;
+---
+
+<ArchiveView {locale} />

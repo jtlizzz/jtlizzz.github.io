@@ -1,127 +1,119 @@
 ---
-import { render, getCollection } from "astro:content";
 import { getRelativeLocaleUrl } from "astro:i18n";
-import config, { monolocale } from "$config";
-import Time from "$lib/time";
+import config from "$config";
+import { getPosts } from "$lib/posts";
 import Base from "$layouts/Base.astro";
-import Heatmap from "$components/Heatmap.astro";
-import Logo from "$icons/site-logo.svg";
+import Icon from "$components/Icon.svelte";
+import Posts from "$components/Posts.astro";
+import Contacts from "$components/Contacts.astro";
 import i18nit from "$i18n";
 
-export async function getStaticPaths() {
-	// Create path for each locale, omitting default locale from URL
-	return config.i18n.locales.map(locale => ({ params: { locale: config.i18n.defaultLocale === locale ? undefined : locale } }));
+export function getStaticPaths() {
+	return config.i18n.locales.map(locale => ({
+		params: { locale: locale === config.i18n.defaultLocale ? undefined : locale }
+	}));
 }
 
 const { locale = config.i18n.defaultLocale } = Astro.params;
-
-const t = i18nit(locale);
-
-// Get preface content for current locale, sorted by timestamp (latest first)
-const prefaces = (
-	await getCollection("preface", preface => {
-		// Handle single locale setup
-		if (monolocale) return true;
-
-		// Extract language and ID from file path structure
-		const [language, id] = preface.id.split("/");
-		preface.id = id;
-
-		// Filter by current locale
-		return language === locale;
-	})
-).sort((a, b) => b.data.timestamp.getTime() - a.data.timestamp.getTime());
-
-// Get published notes for current locale
-const notes = await getCollection("note", note => {
-	// Assign type property
-	Reflect.set(note, "type", "note");
-
-	// Filter by publication status and locale
-	let published = !note.data.draft;
-	let localed = monolocale || note.id.split("/")[0] === locale;
-
-	// Filter published notes by current locale
-	return published && localed;
-});
-
-// Get published jottings for current locale
-const jottings = await getCollection("jotting", jotting => {
-	// Assign type property
-	Reflect.set(jotting, "type", "jotting");
-
-	// Check monolocale setup or extract language to match locale
-	let localed = monolocale || jotting.id.split("/")[0] === locale;
-
-	// Filter published notes by current locale
-	return !jotting.data.draft && localed;
-});
-
-// Combine contents
-let items: { id: string; type?: string; data: { timestamp: Date; tags?: string[]; [key: string]: any } }[] = [];
-
-// Determine which sections to include
-const sections = config.latest || "*";
-
-// Add contents based on config
-if (sections === "*" || sections.includes("note")) items = items.concat(notes);
-if (sections === "*" || sections.includes("jotting")) items = items.concat(jottings);
-
-// Get the latest content for display
-const latest = items.sort((a, b) => b.data.timestamp.getTime() - a.data.timestamp.getTime())[0];
-
-// Get the latest preface for display
-const preface = prefaces[0];
-// Render preface content if available, otherwise use empty object
-const { Content } = preface ? await render(preface) : ({} as any);
+const english = locale === "en";
+const posts = await getPosts(locale);
 ---
 
-<Base title={t("navigation.home")} {locale}>
-	<main class="flex flex-col gap-5 sm:gap-20 grow">
-		<header class="flex items-center justify-center flex-wrap-reverse grow-[0.6]">
-			{config.prologue && <article class="me-auto font-cursive font-thin text-[2.5rem] sm:text-[3rem] leading-normal whitespace-pre-line">{config.prologue}</article>}
-			<Logo width={120} />
-		</header>
-
-		{
-			preface && (
-				<section class="flex flex-col">
-					<article class="markdown">
-						<Content />
-					</article>
-					<a href={getRelativeLocaleUrl(locale, "/preface")} class="self-end my-2 text-sm text-secondary">
-						—— {Time.toLocaleDateString(preface.data.timestamp, locale)}
-					</a>
-				</section>
-			)
-		}
-
-		{
-			latest && (
-				<footer class="flex items-center justify-center flex-wrap-reverse gap-10">
-					<Heatmap {locale} {notes} {jottings} />
-
-					<blockquote class="grow flex flex-col">
-						<h4>{t("home.latest")}</h4>
-						<div class="flex flex-col sm:flex-row justify-between gap-1 mt-1">
-							<a href={getRelativeLocaleUrl(locale, `/${latest.type}/${monolocale ? latest.id : latest.id.split("/").slice(1).join("/")}`)} class="link">
-								{latest.data.series && `${latest.data.series} | `}
-								{latest.data.title}
-							</a>
-							<div class="flex gap-1">
-								{latest.data.tags?.map(tag => (
-									<a href={`${getRelativeLocaleUrl(locale, `/${latest.type}`)}?tag=${encodeURIComponent(tag)}`} class="text-remark text-sm link">
-										#{tag}
-									</a>
-								))}
-							</div>
-						</div>
-						<time datetime={latest.data.timestamp.toISOString()} class="text-remark font-mono text-xs">
-							{Time.toString(latest.data.timestamp)}
-						</time>
-					</blockquote>
-				</footer>
-			)
-		}
+<Base title={i18nit(locale)("navigation.home")} {locale}>
+	<main class="home">
+		<section class="intro">
+			<div>
+				<h1>Hi, I’m {config.author.name}<span>.</span></h1>
+				<p>{english ? "I write about code, technology, and everyday life." : "在这里记录编程、技术和生活中的点滴。"}</p>
+				<Contacts {locale} />
+			</div>
+			<div class="desk" aria-hidden="true">
+				<img src="/desk.png" width="144" height="94" alt="" />
+				<span class="steam"></span>
+			</div>
+		</section>
+		<section>
+			<div class="section-head">
+				<h2>{english ? "Recent posts" : "最近发布"}</h2>
+				<a href={getRelativeLocaleUrl(locale, "/archive")}>
+					{english ? "All posts" : "全部文章"} <Icon name="lucide--arrow-right" size={16} />
+				</a>
+			</div>
+			<Posts posts={posts.slice(0, 6)} />
+		</section>
 	</main>
 </Base>
+
+<style>
+	.intro {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1.25rem;
+		padding: clamp(3rem, 7vh, 5rem) 0 clamp(4rem, 9vh, 6.5rem);
+	}
+
+	h1 {
+		font-size: clamp(3.4rem, 6.2vw, 4.6rem);
+		line-height: 1.12;
+		font-weight: 680;
+		letter-spacing: -0.05em;
+	}
+
+	h1 span { color: var(--accent); }
+	p { margin-top: 1rem; color: var(--secondary-color); font-size: 1.1rem; }
+
+	.desk {
+		width: 36%;
+		max-width: 20rem;
+		flex-shrink: 0;
+		position: relative;
+		margin-inline-end: 1.2%;
+	}
+	.desk img { width: 100%; image-rendering: pixelated; }
+	.steam, .steam::after {
+		position: absolute;
+		width: 0.75%;
+		height: 2.3%;
+		left: 79%;
+		bottom: 36%;
+		color: var(--weak-color);
+		background: currentColor;
+		box-shadow: 2px -2px, 2px -4px, 0 -6px, -2px -8px, -2px -10px, 0 -12px;
+		animation: drift 2.8s steps(5) infinite;
+	}
+	.steam::after {
+		content: "";
+		width: 100%;
+		height: 100%;
+		left: 450%;
+		bottom: 0;
+		animation-delay: -1.5s;
+	}
+	@keyframes drift {
+		0% { opacity: .15; }
+		45% { opacity: .95; }
+		100% { transform: translateY(-10px); opacity: .1; }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.steam, .steam::after { animation: none; }
+	}
+	.section-head, .section-head a {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: .45rem;
+	}
+	h2 { font-size: 1.32rem; letter-spacing: -.035em; font-weight: 650; }
+	.section-head { margin-bottom: .85rem; }
+	.section-head a { font-size: .9rem; color: var(--secondary-color); }
+	.section-head a:hover { color: var(--accent-text); }
+
+	@media (max-width: 640px) {
+		.intro { position: relative; display: block; padding: 3.2rem 0 3.5rem; }
+		h1 { font-size: clamp(1.875rem, 9.45vw, 3.4rem); }
+		.desk { position: absolute; right: 0; top: 2.3rem; width: 34%; max-width: 8rem; margin: 0; }
+		p { margin-top: 1.75rem; font-size: .97rem; }
+		h2 { font-size: 1.17rem; }
+	}
+</style>

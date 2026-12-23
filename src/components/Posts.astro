@@ -1,0 +1,23 @@
+---
+import type { Post } from "$lib/posts";
+import Icon from "$components/Icon.svelte";
+
+interface Props {
+	posts: Post[];
+}
+const { posts } = Astro.props;
+---
+<ul class="posts">
+	{posts.map(post => (
+		<li data-series={"series" in post ? post.series : undefined} data-tags={JSON.stringify(post.tags ?? [])}>
+			<a href={post.url}>
+				<span class="post-title">{post.title}</span>
+				<span class="post-meta">
+					{post.tags?.[0] && <span class="topic">{post.tags[0]}</span>}
+					<time datetime={post.timestamp.toISOString()}>{post.date.replaceAll("/", ".")}</time>
+				</span>
+				<Icon name="lucide--arrow-up-right" size={18} />
+			</a>
+		</li>
+	))}
+</ul>

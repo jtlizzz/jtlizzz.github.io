@@ -1,5 +1,6 @@
 ---
 import Icon from "$components/Icon.svelte";
+const { locale } = Astro.props;
 ---
 
 <style>
@@ -24,9 +25,9 @@ import Icon from "$components/Icon.svelte";
 	}
 </style>
 
-<button id="theme-toggle" aria-label="Toggle theme">
-	<span id="sun-icon"><Icon name="lucide--sun" /></span>
-	<span id="moon-icon"><Icon name="lucide--moon" /></span>
+<button id="theme-toggle" aria-label={locale === "en" ? "Toggle theme" : "切换主题"}>
+	<span id="sun-icon"><Icon name="lucide--moon" size={19} /></span>
+	<span id="moon-icon"><Icon name="lucide--sun" size={19} /></span>
 </button>
 
 <script>
@@ -54,6 +55,7 @@ import Icon from "$components/Icon.svelte";
 		const target = current === "dark" ? "light" : "dark";
 		const transit = () => trigger(target);
 
+		if (matchMedia("(prefers-reduced-motion: reduce)").matches) return transit();
 		let transition: ViewTransition;
 		if (!(transition = document.startViewTransition?.(transit))) return transit(); // Compatibility check
 

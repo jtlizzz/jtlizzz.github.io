@@ -4,7 +4,7 @@ const config = siteConfig({
 	title: "brewing",
 	prologue: "code is cheap\nshow me the prompt",
 	author: {
-		name: "jtli",
+		name: "gittau",
 		email: "jtli.dev@qq.com"
 		// link: "https://your.website"
 	},

@@ -1,76 +1,38 @@
 ---
-import { getEntry, render } from "astro:content";
-import config, { monolocale } from "$config";
-import Time from "$lib/time";
+import config from "$config";
 import Base from "$layouts/Base.astro";
+import Contacts from "$components/Contacts.astro";
 import i18nit from "$i18n";
-
-export async function getStaticPaths() {
-	// Create path for each locale, omitting default locale from URL
-	return config.i18n.locales.map(locale => ({ params: { locale: config.i18n.defaultLocale === locale ? undefined : locale } }));
+export function getStaticPaths() {
+	return config.i18n.locales.map(locale => ({
+		params: { locale: locale === config.i18n.defaultLocale ? undefined : locale }
+	}));
 }
 
 const { locale = config.i18n.defaultLocale } = Astro.params;
-
-const t = i18nit(locale);
-
-const localePrefix = monolocale ? "" : `${locale}/`;
-
-const introduction = await getEntry("information", `${localePrefix}introduction`);
-const linkroll = await getEntry("information", `${localePrefix}linkroll`);
-const chronicle = (await getEntry("information", `${localePrefix}chronicle`))?.data;
-
-const { Content: Introduction } = introduction ? await render(introduction) : ({} as any);
-const { Content: Linkroll } = linkroll ? await render(linkroll) : ({} as any);
-
-const chronicles = Object.entries<string[]>(chronicle ?? {})
-	.map(([date, events]) => ({ date: new Date(date), events: events ?? [] }))
-	.sort((a, b) => b.date.getTime() - a.date.getTime());
+const english = locale === "en";
 ---
-
-<Base title={t("navigation.about")} {locale}>
-	<main class="flex flex-col sm:flex-row justify-between gap-5">
-		<article class="flex flex-col">
-			{
-				introduction && (
-					<div class="mb-6">
-						<h2 class="mb-4">{t("about.introduction")}</h2>
-						<div class="markdown">
-							<Introduction />
-						</div>
-					</div>
-				)
-			}
-			{
-				linkroll && (
-					<div>
-						<h2 class="mb-4">{t("about.linkroll")}</h2>
-						<div class="markdown">
-							<Linkroll {locale} />
-						</div>
-					</div>
-				)
-			}
-		</article>
-
-		{
-			chronicles.length > 0 && (
-				<aside class="flex flex-col justify-between basis-60 shrink-0">
-					<ul class="list-none relative before:absolute before:content-[''] before:h-full before:top-2 before:border-s-2 before:border-primary after:absolute after:content-[''] after:w-3 after:h-3 after:-bottom-2 after:-inset-s-[0.325rem] after:border-2 after:border-primary after:rounded-full after:bg-primary">
-						{chronicles.map(chronicle => (
-							<li class="relative mb-2 pb-2 ps-3 before:absolute before:content-[''] before:w-3 before:h-3 before:top-2 before:-inset-s-[0.325rem] before:border-2 before:border-primary before:rounded-full before:bg-background">
-								<span class="relative font-mono">{Time.toDateString(chronicle.date)}</span>
-								<ul class="my-2 ps-3.5 list-none">
-									{chronicle.events.map(event => {
-										const remove = event?.match(/^~(?!~)(.*)$/);
-										return <li class="relative before:absolute before:content-[''] before:top-2.5 before:-inset-s-3 before:w-1.75 before:h-1.75 before:border before:border-primary before:rounded-full">{remove ? <del>{remove[1]}</del> : event}</li>;
-									})}
-								</ul>
-							</li>
-						))}
-					</ul>
-				</aside>
-			)
-		}
+<Base title={i18nit(locale)("navigation.about")} {locale}>
+	<main>
+		<img src="/cup.png" width="56" height="59" alt="" class="pixel" />
+		<h1>{english ? "About me" : "关于我"}</h1>
+		<p>{english ? `I’m ${config.author.name}. Brewing is where I keep my programming notes and the occasional thought about life.` : `我是 ${config.author.name}。这里是 brewing，放着我的编程笔记和生活随笔。`}</p>
+		<p>{english ? "I’ve been writing about JVM garbage collection, memory issues, and the way MySQL handles transactions." : "最近写得比较多的是 JVM 的垃圾回收、内存问题排查，还有 MySQL 的事务和锁。"}</p>
+		<Contacts {locale} />
+		<blockquote>{config.prologue}</blockquote>
 	</main>
 </Base>
+
+<style>
+	main { max-width: 39rem; }
+	h1 { margin: 1rem 0; }
+	p { margin-bottom: 1rem; line-height: 1.9; }
+	blockquote {
+		margin-top: 3rem;
+		border-left: 3px solid var(--accent);
+		padding-left: 1.2rem;
+		color: var(--secondary-color);
+		font-family: var(--font-mono);
+		white-space: pre-line;
+	}
+</style>

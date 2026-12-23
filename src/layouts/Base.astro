@@ -12,42 +12,36 @@ const { locale = config.i18n.defaultLocale, title: subtitle, description = confi
 const title = config.title;
 ---
 
-<script>
-	import MediumnZoom, { type Zoom } from "medium-zoom/dist/pure";
-	import Time from "$lib/time";
-
-	// Set the `title` attribute of all `<time>` elements to localized date-time strings
-	const localizeTimes = () => document.querySelectorAll("time").forEach(time => time.dateTime && (time.title = Time.toLocaleString(time.dateTime, navigator.language, true)));
-
-	// Add zoom effect to images within markdown content
-	const zoom: Zoom = MediumnZoom(undefined, { background: "#00000044" });
-	window.zoom = () => {
-		zoom.detach();
-		zoom.attach(".markdown img:not([data-nozoom])");
-	};
-
-	// Page initialization function
-	function initialize() {
-		localizeTimes();
-		window.zoom();
-	}
-
-	// Execute initialization on first load
-	initialize();
-
-	// Listen for page load event and re-initialize on page transitions
-	document.addEventListener("astro:page-load", initialize);
-</script>
-
 <App {locale} {title} {subtitle} {description} {article} author={config.author.name}>
-	<div class="flex flex-col mx-auto *:*:px-3 w-[min(100%,1000px)]">
-		<!-- Stretch body to full viewport height to prevent layout jumps from toggleable scrollbars. -->
-		<div id="body" class="flex flex-col min-h-screen">
-			<Header {locale} {title} />
-
-			<slot />
-		</div>
-
+	<div class="site-shell" id="top">
+		<Header {locale} {title} />
+		<slot />
 		<Footer {locale} author={config.author} copyright={config.copyright} />
 	</div>
+	<script>
+		import mediumZoom, { type Zoom } from "medium-zoom/dist/pure";
+		import Time from "$lib/time";
+
+		// Set the `title` attribute of all `<time>` elements to localized date-time strings
+		const localizeTimes = () => document.querySelectorAll("time").forEach(time => time.dateTime && (time.title = Time.toLocaleString(time.dateTime, navigator.language, true)));
+
+		const zoom: Zoom = mediumZoom(undefined, { background: "#00000088", margin: 12 });
+		function initializeMarkdown() {
+			const label = document.documentElement.lang === "en" ? "Copy code" : "复制代码";
+			for (const button of document.querySelectorAll(".markdown .code-copy-button")) {
+				button.removeAttribute("aria-hidden");
+				button.setAttribute("aria-label", label);
+			}
+			for (const spoiler of document.querySelectorAll<HTMLElement>(".markdown .spoiler")) {
+				spoiler.tabIndex = 0;
+			}
+
+			zoom.detach();
+			zoom.attach(".markdown img:not([data-nozoom])");
+		}
+
+		localizeTimes();
+		initializeMarkdown();
+		document.addEventListener("markdown-revealed", initializeMarkdown);
+	</script>
 </App>

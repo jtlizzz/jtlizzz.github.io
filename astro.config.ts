@@ -1,11 +1,10 @@
 // @ts-check
-import { defineConfig, fontProviders } from "astro/config";
+import { defineConfig } from "astro/config";
 import yaml from "@rollup/plugin-yaml";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import svelte from "@astrojs/svelte";
 import tailwindcss from "@tailwindcss/vite";
-import swup from "@swup/astro";
 
 import GFM from "remark-gfm";
 import ins from "remark-ins";
@@ -30,10 +29,10 @@ import wrapper from "@tuyuritio/rehype-table-wrapper";
 import sectionize from "@hbsnow/rehype-sectionize";
 import copy from "@tuyuritio/shiki-code-copy";
 
+import remarkJvm from "./src/lib/remarkJvm";
 import reading from "./src/lib/reading";
 
 import siteConfig from "./site.config";
-import ZeoSevenFonts from "./src/fonts/zeo-seven-fonts";
 
 // https://astro.build/config
 export default defineConfig({
@@ -62,6 +61,7 @@ export default defineConfig({
 			abbr,
 			[table, { colspanWithEmpty: true }],
 			[alerts, { typeFormat: "capitalize" }],
+			remarkJvm,
 			reading
 		],
 		remarkRehype: {
@@ -96,68 +96,5 @@ export default defineConfig({
 		// @ts-expect-error
 		plugins: [yaml(), tailwindcss()]
 	},
-	integrations: [
-		svelte(),
-		mdx(),
-		sitemap(),
-		swup({
-			globalInstance: true,
-			preload: false,
-			smoothScrolling: false,
-			progress: true
-		})
-	],
-	experimental: {
-		fonts: [
-			{
-				name: "Noto Serif",
-				provider: fontProviders.google(),
-				weights: [400, 700],
-				optimizedFallbacks: false,
-				fallbacks: ["Noto Serif", "Georgia", "Times New Roman", "serif"],
-				cssVariable: "--font-noto-serif"
-			},
-			{
-				name: "Noto Serif SC",
-				provider: fontProviders.google(),
-				weights: [400, 700],
-				optimizedFallbacks: false,
-				fallbacks: ["Noto Serif SC", "Source Han Serif SC", "STSong", "Songti SC", "SimSun", "serif"],
-				cssVariable: "--font-noto-serif-sc"
-			},
-			{
-				name: "Noto Serif JP",
-				provider: fontProviders.google(),
-				weights: [400, 700],
-				optimizedFallbacks: false,
-				fallbacks: ["Noto Serif JP", "Source Han Serif JP", "Hiragino Mincho ProN", "MS Mincho", "serif"],
-				cssVariable: "--font-noto-serif-jp"
-			},
-			{
-				name: "Maple Mono NF CN",
-				provider: ZeoSevenFonts(),
-				optimizedFallbacks: false,
-				fallbacks: [
-					"Maple Mono NF CN",
-					"Maple Mono NF",
-					"Maple Mono CN",
-					"Maple Mono",
-					"Consolas",
-					"Monaco",
-					"Cascadia Code",
-					"Courier New",
-					"monospace"
-				],
-				cssVariable: "--font-maple-mono-nf-cn"
-			},
-			{
-				name: "Caveat",
-				provider: fontProviders.google(),
-				// weights: [400, 700],
-				optimizedFallbacks: false,
-				fallbacks: ["Segoe Script", "Apple Chancery", "cursive"],
-				cssVariable: "--font-caveat"
-			}
-		]
-	}
+	integrations: [svelte(), mdx(), sitemap()]
 });

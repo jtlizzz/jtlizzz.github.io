@@ -1,0 +1,38 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import Time from "$lib/time";
+import i18nit from "$i18n";
+import Icon from "$components/Icon.svelte";
+
+interface Props {
+	locale: string;
+	data: { title: string; timestamp: Date; tags?: string[]; series?: string };
+	words: number;
+}
+
+const { locale, data, words } = Astro.props;
+const archive = getRelativeLocaleUrl(locale, "/archive");
+---
+<header class="post-heading">
+	<a href={archive}><Icon name="lucide--arrow-left" size={16} />{locale === "en" ? "All posts" : "全部文章"}</a>
+	<h1>{data.title}</h1>
+	<div>
+		<time datetime={data.timestamp.toISOString()}>{Time.toDateString(data.timestamp).replaceAll("/", ".")}</time>
+		<span>{i18nit(locale)("read.words", { count: words })}</span>
+		{data.series && <span>{data.series}</span>}
+		{data.tags?.map(tag => <a href={`${archive}?tag=${encodeURIComponent(tag)}`}>#{tag}</a>)}
+	</div>
+</header>
+<style>
+	.post-heading { padding-bottom: 1.7rem; border-bottom: 1px solid var(--rule); margin-bottom: .55rem; }
+	.post-heading > a, .post-heading div {
+		display: inline-flex;
+		gap: .45rem;
+		align-items: center;
+		font-size: .9rem;
+		color: var(--secondary-color);
+	}
+	.post-heading div { gap: .5rem 1.25rem; flex-wrap: wrap; }
+	h1 { font-size: clamp(1.65rem, 4.3vw, 2.55rem); line-height: 1.35; margin: 1rem 0 .7rem; letter-spacing: -.03em; }
+	a:hover { color: var(--accent-text); }
+</style>

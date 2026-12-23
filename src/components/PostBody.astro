@@ -1,0 +1,18 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import Sensitive from "$components/Sensitive.svelte";
+
+interface Props {
+	locale: string;
+	collection: "note" | "jotting";
+	sensitive: boolean;
+}
+
+const { locale, collection, sensitive } = Astro.props;
+---
+
+{ sensitive ? (
+	<Sensitive {locale} back={getRelativeLocaleUrl(locale, collection)} client:load>
+		<slot />
+	</Sensitive>
+) : <slot /> }

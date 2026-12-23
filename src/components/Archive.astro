@@ -1,0 +1,178 @@
+---
+import config from "$config";
+import Base from "$layouts/Base.astro";
+import Posts from "$components/Posts.astro";
+import Icon from "$components/Icon.svelte";
+import { getPosts } from "$lib/posts";
+import i18nit from "$i18n";
+
+interface Props {
+	locale: string;
+	collection?: "note" | "jotting";
+}
+
+const { locale, collection } = Astro.props;
+const english = locale === "en";
+const title = collection ? i18nit(locale)(`navigation.${collection}`) : english ? "Writing" : "文章";
+const posts = (await getPosts(locale)).filter(post => !collection || post.collection === collection);
+const series = [...new Set(posts.flatMap(post => ("series" in post && post.series ? [post.series] : [])))];
+const pageSize = collection ? config.pagination?.[collection] : undefined;
+const tags = [...new Set(posts.flatMap(post => post.tags ?? []))];
+const years = [...new Set(posts.map(post => post.date.slice(0, 4)))];
+const placeholder = english ? "Search titles or tags" : "搜索标题或标签";
+---
+<Base {locale} {title}>
+	<main class="archive" data-collection={collection} data-size={pageSize}>
+		<div class="archive-heading">
+			<h1>{title}</h1>
+			<label>
+				<Icon name="lucide--search" size={17} />
+				<input type="search" aria-label={placeholder} {placeholder} />
+			</label>
+		</div>
+		{series.length > 0 && (
+			<div class="filters" role="group" aria-label={i18nit(locale)("note.series")}>
+				{series.map(name => <button data-series={name} aria-pressed="false">{name}</button>)}
+			</div>
+		)}
+		<div class="filters">
+			<button data-tag="" aria-pressed="true">{english ? "All" : "全部"}</button>
+			{tags.map(tag => <button data-tag={tag} aria-pressed="false">{tag}</button>)}
+		</div>
+		{years.map(year => (
+			<section>
+				<h2>{year}</h2>
+				<Posts posts={posts.filter(post => post.date.startsWith(year))} />
+			</section>
+		))}
+		{pageSize && posts.length > pageSize && (
+			<nav hidden aria-label={english ? "Pages" : "分页"}>
+				<button data-step="-1">{english ? "← Previous" : "← 上一页"}</button>
+				<span></span>
+				<button data-step="1">{english ? "Next →" : "下一页 →"}</button>
+			</nav>
+		)}
+		<p role="status" hidden>{english ? "No matching posts." : "没有匹配的文章。"}</p>
+	</main>
+</Base>
+
+<script>
+	const archive = document.querySelector<HTMLElement>(".archive")!;
+	const search = archive.querySelector("input")!;
+	const buttons = archive.querySelectorAll<HTMLButtonElement>("[data-tag]");
+	const seriesButtons = archive.querySelectorAll<HTMLButtonElement>("button[data-series]");
+	const empty = archive.querySelector<HTMLElement>("[role=status]")!;
+	const pages = archive.querySelector("nav");
+	const size = Number(archive.dataset.size) || Infinity;
+	const url = new URL(location.href);
+	const params = url.searchParams;
+	const rows = [...archive.querySelectorAll("li")].map(row => {
+		const tags: string[] = JSON.parse(row.dataset.tags!);
+		const text = [row.querySelector(".post-title")!.textContent, ...tags].join(" ").toLowerCase();
+		return { row, text, tags };
+	});
+	const tags = new Set(params.getAll("tag").filter(tag => tag && [...buttons].some(b => b.dataset.tag === tag)));
+	let series = [...seriesButtons].find(b => b.dataset.series === params.get("series"))?.dataset.series;
+	let page = Math.max(1, Math.floor(Number(params.get("page"))) || 1);
+	search.value = params.get("q") ?? "";
+
+	function render() {
+		const query = search.value.toLowerCase().trim();
+		for (const button of buttons) {
+			const tag = button.dataset.tag;
+			button.setAttribute("aria-pressed", String(tag ? tags.has(tag) : !tags.size && !series));
+		}
+		for (const button of seriesButtons) button.setAttribute("aria-pressed", String(button.dataset.series === series));
+		const matches = rows.filter(item =>
+			(!series || item.row.dataset.series === series) &&
+			[...tags].every(tag => item.tags.includes(tag)) && item.text.includes(query)
+		);
+		const count = Math.max(1, Math.ceil(matches.length / size));
+		page = Math.min(page, count);
+		const visible = new Set(pages ? matches.slice((page - 1) * size, page * size) : matches);
+		for (const item of rows) item.row.hidden = !visible.has(item);
+		for (const group of archive.querySelectorAll("section")) group.hidden = !group.querySelector("li:not([hidden])");
+		empty.hidden = matches.length > 0;
+		if (pages) {
+			pages.hidden = count <= 1;
+			pages.querySelector("span")!.textContent = `${page} / ${count}`;
+			pages.querySelector<HTMLButtonElement>('[data-step="-1"]')!.disabled = page === 1;
+			pages.querySelector<HTMLButtonElement>('[data-step="1"]')!.disabled = page === count;
+		}
+
+		for (const key of ["tag", "series", "page", "q"]) params.delete(key);
+		for (const tag of tags) params.append("tag", tag);
+		if (series) params.set("series", series);
+		if (page > 1) params.set("page", String(page));
+		if (query) params.set("q", search.value.trim());
+		history.replaceState(null, "", url);
+		for (const link of document.querySelectorAll<HTMLAnchorElement>(".settings a[lang]")) link.search = url.search;
+	}
+
+	for (const button of buttons) {
+		button.addEventListener("click", () => {
+			const tag = button.dataset.tag!;
+			if (!tag) {
+				tags.clear();
+				series = undefined;
+			} else if (!tags.delete(tag)) {
+				// The old category URLs support multiple tags. The main archive uses one at a time.
+				if (!archive.dataset.collection) tags.clear();
+				tags.add(tag);
+			}
+			page = 1;
+			render();
+		});
+	}
+	for (const button of seriesButtons) {
+		button.addEventListener("click", () => {
+			series = button.dataset.series === series ? undefined : button.dataset.series;
+			page = 1;
+			render();
+		});
+	}
+	for (const button of archive.querySelectorAll<HTMLButtonElement>("[data-step]")) {
+		button.addEventListener("click", () => {
+			page += Number(button.dataset.step);
+			render();
+			archive.scrollIntoView();
+		});
+	}
+	search.addEventListener("input", () => {
+		page = 1;
+		render();
+	});
+	render();
+</script>
+
+<style>
+	.archive-heading, .filters, label { display: flex; align-items: center; }
+	.archive-heading { justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+	label {
+		color: var(--remark-color);
+		background-color: var(--block-color);
+		padding: .5rem .8rem;
+		gap: .65rem;
+		border-radius: .55rem;
+		font-size: .9rem;
+	}
+	input { color: var(--primary-color); width: 11rem; min-width: 0; outline: none; }
+	label:focus-within { outline: 2px solid var(--accent); }
+	input::placeholder { color: var(--remark-color); }
+	.filters {
+		margin: 1.5rem 0 2.5rem;
+		gap: .6rem 1.35rem;
+		flex-wrap: wrap;
+		font-size: .93rem;
+		color: var(--secondary-color);
+	}
+	.filters button[aria-pressed="true"], .filters button:hover { color: var(--accent-text); }
+	.filters button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: .45rem; }
+	nav:not([hidden]) { display: flex; justify-content: space-between; margin-top: 2rem; }
+	.filters button { padding-block: .2rem; }
+	section:not([hidden]) ~ section { margin-top: 2rem; }
+	h2 { font-size: 1.35rem; margin-bottom: .8rem; letter-spacing: -.03em; }
+	@media (max-width: 480px) {
+		label, input { width: 100%; font-size: 1rem; }
+	}
+</style>

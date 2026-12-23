@@ -1,7 +1,8 @@
 @layer components {
 	.markdown {
-		line-height: 1.75;
-		word-wrap: break-word;
+		min-width: 0;
+		line-height: 1.9;
+		overflow-wrap: anywhere;
 		user-select: text;
 
 		&,
@@ -17,12 +18,17 @@
 			align-self: flex-start;
 		}
 
-		h1 {
-			border-bottom: 4px solid;
+		h1,
+		h2,
+		h3,
+		h4 {
+			letter-spacing: -0.025em;
+			line-height: 1.45;
+			scroll-margin-top: 1.5rem;
 		}
 
-		h2 {
-			border-bottom: 2px solid;
+		section:not(:first-child) {
+			margin-top: 1.1em;
 		}
 
 		hr {
@@ -30,7 +36,7 @@
 		}
 
 		a {
-			text-decoration: underline transparent 0.05em;
+			text-decoration: underline var(--accent) 0.05em;
 			text-underline-offset: 0.15em;
 			transition: text-decoration-color 0.15s ease-in-out;
 
@@ -39,24 +45,8 @@
 			}
 
 			&[target="_blank"]::after {
-				content: "\202F \202F";
-				white-space: pre;
-				font-size: 0.8em;
-				vertical-align: 0.05em;
-			}
-
-			&:not([target="_blank"], [data-footnote-ref], [data-footnote-backref])::after {
-				content: "\202F \202F";
-				white-space: pre;
-				font-size: 0.85em;
-				vertical-align: 0.05em;
-			}
-
-			&[href^="mailto:"]::after {
-				content: "\202F󱃝 \202F";
-				white-space: pre;
-				font-size: 0.9em;
-				vertical-align: -0.1em;
+				content: " ↗";
+				font-size: 0.75em;
 			}
 		}
 
@@ -70,10 +60,11 @@
 				text-decoration: none;
 
 				&::after {
-					content: "󰌷 ";
+					content: "#";
 					margin: 0 0.3em;
 					font-size: 0.8em;
 					font-weight: normal;
+					position: absolute;
 					opacity: 0;
 					transition: opacity 0.15s ease-in-out;
 				}
@@ -141,7 +132,8 @@
 		}
 
 		blockquote {
-			border-inline-start: 4px solid var(--shadow-color);
+			border-inline-start: 3px solid var(--accent);
+			color: var(--secondary-color);
 			padding-inline-start: 1em;
 
 			p {
@@ -163,51 +155,45 @@
 		}
 
 		pre {
-			position: relative;
-			border-radius: 0.3em;
+			min-width: 0;
+			overflow-x: auto;
+			border-radius: 0.45rem;
 
 			> code {
 				display: block;
+				width: max-content;
+				min-width: 100%;
 				padding: 1em;
-				line-height: 1.5;
+				line-height: 1.65;
 			}
 		}
 
-		div.code-container {
-			position: relative;
+		.code-container {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) 2.6rem;
+			align-items: start;
+			background: var(--block-color);
+			border-radius: 0.45rem;
 
-			> button.code-copy-button {
-				position: absolute;
-				top: 0.75em;
-				inset-inline-end: 0.75em;
-				width: 1em;
-				height: 1em;
+			> button {
+				width: 100%;
+				height: 2.8rem;
+				align-items: center;
+				justify-content: center;
 				color: var(--secondary-color);
-				opacity: 0;
-				visibility: hidden;
-				transition:
-					opacity 0.15s ease-in-out,
-					visibility 0.15s ease-in-out;
 
-				svg.done-icon {
+				svg {
+					width: 1rem;
+					height: 1rem;
+				}
+				&:hover,
+				&.code-copied {
+					color: var(--accent-text);
+				}
+				&:not(.code-copied) .done-icon,
+				&.code-copied .copy-icon {
 					display: none;
 				}
-
-				&.code-copied {
-					svg.copy-icon {
-						display: none;
-					}
-
-					svg.done-icon {
-						display: block;
-					}
-				}
-			}
-
-			&:hover button,
-			button.code-copied {
-				opacity: 1;
-				visibility: visible;
 			}
 		}
 
@@ -225,7 +211,8 @@
 		figure:has(img) {
 			display: inline-block;
 			vertical-align: top;
-			align-self: flex-start;
+			max-width: 100%;
+			align-self: center;
 
 			img {
 				max-width: 100%;
@@ -239,27 +226,28 @@
 		}
 
 		div.table-wrapper {
-			padding-bottom: 0.5em;
+			max-width: 100%;
 			overflow-x: auto;
+			overflow-wrap: normal;
 		}
 
 		table {
 			border-collapse: collapse;
-			border-top: 3px solid var(--primary-color);
-			border-bottom: 3px solid var(--primary-color);
+			width: 100%;
+			border-bottom: 1px solid var(--rule);
+			font-size: 0.93em;
 			text-align: center;
 
 			th,
 			td {
-				padding: 5px 10px;
+				padding: 0.55rem clamp(0.45rem, 2vw, 0.75rem);
+				border: 1px solid var(--rule);
+				min-width: 4.5em;
+				text-wrap: balance;
 			}
 
-			th[colspan] {
-				border-bottom: 2px solid var(--primary-color);
-			}
-
-			thead tr:last-child {
-				border-bottom: 2px solid var(--primary-color);
+			th {
+				background: var(--block-color);
 			}
 		}
 
@@ -375,18 +363,13 @@
 			filter: blur(3px);
 			transition: filter 50ms;
 
-			&:hover {
+			&:hover,
+			&:focus {
 				filter: none;
 			}
 		}
 
 		/* KaTeX math */
-		.katex {
-			* {
-				font-family: "KaTeX_Main", var(--font-serif);
-			}
-		}
-
 		.katex-display {
 			margin: 0px;
 			text-align: inherit;
@@ -398,5 +381,64 @@
 				text-align: inherit;
 			}
 		}
+	}
+}
+
+.reading-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 11.5rem;
+	align-items: start;
+	gap: 2.5rem;
+}
+
+.reading .markdown {
+	max-width: 44rem;
+}
+.reading .markdown :is(h1, h2) {
+	font-size: 1.5em;
+}
+.reading .markdown h3 {
+	font-size: 1.24em;
+}
+.reading .markdown :is(h1, h2, h3, h4):target {
+	color: var(--accent-text);
+}
+.reading .markdown li::marker {
+	color: var(--accent-text);
+}
+.reading-grid:not(:has(.contents-list)) {
+	display: block;
+}
+.reading .markdown :is(h1, h2, h3, h4) {
+	text-wrap: pretty;
+}
+.reading .markdown li + li {
+	margin-top: 0.3em;
+}
+.reading .markdown figure img {
+	border-radius: 0.35rem;
+}
+.reading .markdown figcaption {
+	margin-top: 0.45rem;
+	color: var(--secondary-color);
+}
+[data-theme="dark"] .code-container {
+	background: #1e1e1e;
+}
+.return-top {
+	align-self: flex-start;
+	margin-top: 1.5rem;
+	color: var(--secondary-color);
+	font-size: 0.9rem;
+}
+.return-top:hover {
+	color: var(--accent-text);
+}
+
+@media (max-width: 840px) {
+	.reading-grid {
+		display: flex;
+		flex-direction: column;
+		gap: 1.6rem;
 	}
 }
