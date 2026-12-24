@@ -1,44 +1,11 @@
 import satori from "satori";
 import sharp from "sharp";
-import icon from "$public/favicon.svg?raw";
+import icon from "$public/notes.svg?raw";
 import { loadFont } from ".";
-
-/*
-<div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "3rem", width: "100%", height: "100%", background: "#fffffd" }}>
-	<div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flexGrow: 1 }}>
-		<span style={{ alignSelf: "flex-start", borderLeft: "0.5rem solid black", padding: "0.25rem 1rem 0.75rem", fontSize: "1.5rem" }}>
-			{contentType}
-			{series && (
-				<span>
-					<span style={{ padding: "0 0.5rem" }}>·</span>
-					{series}
-				</span>
-			)}
-		</span>
-		<span style={{ fontSize: "4rem" }}>{title}</span>
-		<div style={{ display: "flex", gap: "1rem", alignItems: "center", fontSize: "1.25rem", color: "#555555" }}>
-			<time>{time}</time>
-			{!!tags?.length && [
-				<span key="separator" style={{ height: "100%", borderLeft: "0.125rem solid" }} />,
-				tags.map(tag => <span key={tag}>#{tag}</span>)
-			]}
-		</div>
-	</div>
-	<hr style={{ margin: "2.5rem 0 2rem", borderTop: "0.25rem solid black" }} />
-	<div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-		<div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-			<img src={`data:image/svg+xml;base64,${Buffer.from(icon).toString("base64")}`} alt="LOGO" height={48} />
-			<span style={{ fontSize: "2rem" }}>{site}</span>
-		</div>
-		<div style={{ fontSize: "1.5rem" }}>{author}</div>
-	</div>
-</div>
-*/
 
 export default async ({
 	locale,
 	type,
-	site,
 	author,
 	title,
 	time,
@@ -47,7 +14,6 @@ export default async ({
 }: {
 	locale: string;
 	type: string;
-	site: string;
 	author: string;
 	title: string;
 	time: string;
@@ -65,7 +31,7 @@ export default async ({
 					padding: "3rem",
 					width: "100%",
 					height: "100%",
-					background: "#fffffd"
+					background: "#fffdf8"
 				},
 				children: [
 					{
@@ -83,7 +49,7 @@ export default async ({
 									props: {
 										style: {
 											alignSelf: "flex-start",
-											borderLeft: "0.5rem solid black",
+											borderLeft: "0.5rem solid #ffdf83",
 											padding: "0.25rem 1rem 0.75rem",
 											fontSize: "1.5rem"
 										},
@@ -161,53 +127,20 @@ export default async ({
 						props: {
 							style: {
 								margin: "2.5rem 0 2rem",
-								borderTop: "0.25rem solid black"
+								borderTop: "0.125rem solid #ded5cb"
 							}
 						}
 					},
 					{
 						type: "div",
 						props: {
-							style: {
-								display: "flex",
-								alignItems: "center",
-								justifyContent: "space-between"
-							},
+							style: { display: "flex", alignItems: "center", gap: "1rem", fontSize: "2rem" },
 							children: [
 								{
-									type: "div",
-									props: {
-										style: {
-											display: "flex",
-											alignItems: "center",
-											gap: "1rem"
-										},
-										children: [
-											{
-												type: "img",
-												props: {
-													src: `data:image/svg+xml;base64,${Buffer.from(icon).toString("base64")}`,
-													alt: "LOGO",
-													height: 48
-												}
-											},
-											{
-												type: "span",
-												props: {
-													style: { fontSize: "2rem" },
-													children: site
-												}
-											}
-										]
-									}
+									type: "img",
+									props: { src: `data:image/svg+xml;base64,${Buffer.from(icon).toString("base64")}`, height: 42, width: 42 }
 								},
-								{
-									type: "div",
-									props: {
-										style: { fontSize: "1.5rem" },
-										children: author
-									}
-								}
+								author
 							]
 						}
 					}

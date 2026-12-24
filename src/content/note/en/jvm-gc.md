@@ -2,7 +2,7 @@
 title: GC Mechanisms in the JVM
 timestamp: 2025-09-14 05:22:39+00:00
 tags:
-  - Java
+  - Tech
 toc: true
 ---
 

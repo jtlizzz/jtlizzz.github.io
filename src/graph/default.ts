@@ -1,18 +1,9 @@
 import satori from "satori";
 import sharp from "sharp";
-import icon from "$public/favicon.svg?raw";
+import icon from "$public/notes.svg?raw";
 import { loadFont } from ".";
 
-/*
-<div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "1.5rem", background: "#fffffd" }}>
-	<img src={`data:image/svg+xml;base64,${Buffer.from(icon).toString("base64")}`} alt="LOGO" width={120} height={120} />
-	<span style={{ fontSize: "4rem", fontWeight: 900, color: "#1a1a1a", textAlign: "center" }}>{title}</span>
-	<span style={{ fontSize: "1.75rem", color: "#888888", textAlign: "center", maxWidth: "75%" }}>{description}</span>
-	<span style={{ marginTop: "3rem", borderBottom: "2px solid", padding: "0 0.5rem", fontSize: "1.5rem", color: "#666666" }}>{author}</span>
-</div>
-*/
-
-export default async ({ locale, title, description, author }: { locale: string; title: string; description: string; author: string }) => {
+export default async ({ locale, title, description }: { locale: string; title: string; description: string }) => {
 	const svg = await satori(
 		{
 			type: "div",
@@ -25,7 +16,7 @@ export default async ({ locale, title, description, author }: { locale: string; 
 					alignItems: "center",
 					justifyContent: "center",
 					gap: "1.5rem",
-					background: "#fffffd"
+					background: "#fffdf8"
 				},
 				children: [
 					{
@@ -33,8 +24,8 @@ export default async ({ locale, title, description, author }: { locale: string; 
 						props: {
 							src: `data:image/svg+xml;base64,${Buffer.from(icon).toString("base64")}`,
 							alt: "LOGO",
-							width: 120,
-							height: 120
+							width: 84,
+							height: 84
 						}
 					},
 					{
@@ -43,7 +34,7 @@ export default async ({ locale, title, description, author }: { locale: string; 
 							style: {
 								fontSize: "4rem",
 								fontWeight: 900,
-								color: "#1a1a1a",
+								color: "#332e38",
 								textAlign: "center"
 							},
 							children: title
@@ -54,24 +45,11 @@ export default async ({ locale, title, description, author }: { locale: string; 
 						props: {
 							style: {
 								fontSize: "1.75rem",
-								color: "#888888",
+								color: "#625869",
 								textAlign: "center",
 								maxWidth: "75%"
 							},
 							children: description
-						}
-					},
-					{
-						type: "span",
-						props: {
-							style: {
-								marginTop: "3rem",
-								borderBottom: "2px solid",
-								padding: "0 0.5rem",
-								fontSize: "1.5rem",
-								color: "#666666"
-							},
-							children: author
 						}
 					}
 				]

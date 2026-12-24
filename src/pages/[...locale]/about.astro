@@ -1,8 +1,11 @@
 ---
 import config from "$config";
 import Base from "$layouts/Base.astro";
+import Notes from "$components/Notes.astro";
 import Contacts from "$components/Contacts.astro";
+import Clubroom from "$components/Clubroom.astro";
 import i18nit from "$i18n";
+
 export function getStaticPaths() {
 	return config.i18n.locales.map(locale => ({
 		params: { locale: locale === config.i18n.defaultLocale ? undefined : locale }
@@ -13,26 +16,55 @@ const { locale = config.i18n.defaultLocale } = Astro.params;
 const english = locale === "en";
 ---
 <Base title={i18nit(locale)("navigation.about")} {locale}>
-	<main>
-		<img src="/cup.png" width="56" height="59" alt="" class="pixel" />
-		<h1>{english ? "About me" : "关于我"}</h1>
-		<p>{english ? `I’m ${config.author.name}. Brewing is where I keep my programming notes and the occasional thought about life.` : `我是 ${config.author.name}。这里是 brewing，放着我的编程笔记和生活随笔。`}</p>
-		<p>{english ? "I’ve been writing about JVM garbage collection, memory issues, and the way MySQL handles transactions." : "最近写得比较多的是 JVM 的垃圾回收、内存问题排查，还有 MySQL 的事务和锁。"}</p>
-		<Contacts {locale} />
-		<blockquote>{config.prologue}</blockquote>
+	<main class="profile">
+		<div>
+			<h1 class="club-title"><Notes /><span>{english ? "About me" : "关于我"}</span></h1>
+			<p>{english ? "Signed up for Earth Online in 2003" : "2003 年注册地球 online"}</p>
+			<p>{english ? "Now living in Guangzhou" : "现居广州"}</p>
+			<Contacts {locale} />
+		</div>
+		<figure>
+			<Clubroom page="about" {locale} />
+			<figcaption>After School Tea Time ♫</figcaption>
+		</figure>
 	</main>
 </Base>
 
 <style>
-	main { max-width: 39rem; }
-	h1 { margin: 1rem 0; }
+	.profile { display: grid; grid-template-columns: 1.2fr 1fr; gap: 3.5rem; align-content: start; }
+	h1 { margin: 0 0 1.2rem; }
 	p { margin-bottom: 1rem; line-height: 1.9; }
-	blockquote {
-		margin-top: 3rem;
-		border-left: 3px solid var(--accent);
-		padding-left: 1.2rem;
-		color: var(--secondary-color);
-		font-family: var(--font-mono);
-		white-space: pre-line;
+	figure {
+		--cover-paper: #fffefa;
+		align-self: center;
+		margin-inline: .65rem;
+		position: relative;
+		transform: rotate(3deg);
+		color: #473c3b;
+		padding: .72rem;
+		background: var(--cover-paper);
+		box-shadow: 0 3px 6px #422f2112, 0 12px 32px #422f211c;
+	}
+	:global([data-theme="dark"]) figure {
+		--cover-brightness: 85%;
+		background: color-mix(in srgb, var(--cover-paper) var(--cover-brightness), black);
+	}
+	:global([data-theme="dark"]) figure :global(img) { filter: brightness(var(--cover-brightness)); }
+	figure::before {
+		content: "";
+		position: absolute;
+		z-index: 1;
+		top: -.8rem;
+		left: 32%;
+		width: 36%;
+		height: 2rem;
+		background: repeating-linear-gradient(45deg, #ffdd84bf 0 5px, #ffe8a7b8 5px 10px);
+		transform: rotate(-7deg);
+	}
+	figure :global(img) { width: 100%; }
+	figcaption { text-align: center; font: 650 1.65rem/1.5 var(--hand); margin-top: .55rem; }
+	@media (max-width: 760px) {
+		.profile { grid-template-columns: 1fr; gap: 3rem; }
+		figure { width: min(94%, 25rem); margin: 0; justify-self: center; }
 	}
 </style>

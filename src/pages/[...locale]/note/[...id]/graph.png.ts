@@ -40,7 +40,6 @@ export const GET: APIRoute = async ({ params, props }) => {
 	const image = await graph({
 		locale: params.locale || config.i18n.defaultLocale,
 		type: props.type,
-		site: config.title,
 		author: config.author.name,
 		title: props.title,
 		time: props.time,

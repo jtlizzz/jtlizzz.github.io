@@ -2,7 +2,7 @@
 title: An OOM Troubleshooting Experience
 timestamp: 2026-01-25 00:00:00+00:00
 tags:
-  - Java
+  - Tech
 toc: true
 ---
 

@@ -1,14 +1,14 @@
 import siteConfig from "./src/lib/config";
 
+const authorName = "gittau";
 const config = siteConfig({
-	title: "brewing",
-	prologue: "code is cheap\nshow me the prompt",
+	title: authorName,
 	author: {
-		name: "gittau",
+		name: authorName,
 		email: "jtli.dev@qq.com"
 		// link: "https://your.website"
 	},
-	description: "A personal blog about programming, technology, and life.",
+	description: "After-school notes on programming and everyday life.",
 	copyright: {
 		type: "CC BY-NC-ND 4.0",
 		year: "2025"

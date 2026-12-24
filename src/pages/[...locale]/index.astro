@@ -6,6 +6,8 @@ import Base from "$layouts/Base.astro";
 import Icon from "$components/Icon.svelte";
 import Posts from "$components/Posts.astro";
 import Contacts from "$components/Contacts.astro";
+import Clubroom from "$components/Clubroom.astro";
+import Notes from "$components/Notes.astro";
 import i18nit from "$i18n";
 
 export function getStaticPaths() {
@@ -21,22 +23,24 @@ const posts = await getPosts(locale);
 
 <Base title={i18nit(locale)("navigation.home")} {locale}>
 	<main class="home">
-		<section class="intro">
-			<div>
-				<h1>Hi, I’m {config.author.name}<span>.</span></h1>
-				<p>{english ? "I write about code, technology, and everyday life." : "在这里记录编程、技术和生活中的点滴。"}</p>
+		<section class="cover">
+			<div class="scene">
+				<div class="paper"><Clubroom page="home" {locale} /></div>
+			</div>
+			<div class="signature">
+				<h1>{config.author.name}<Notes />
+					<svg aria-hidden="true" class="swash" viewBox="0 0 252 22" preserveAspectRatio="none">
+						<path fill="currentColor" d="M1 13Q81-4 235 5l-6 2 20 3-4 3q-105-4-136 2l22-3Q62 14 4 21l4-4Z"/>
+					</svg>
+				</h1>
 				<Contacts {locale} />
 			</div>
-			<div class="desk" aria-hidden="true">
-				<img src="/desk.png" width="144" height="94" alt="" />
-				<span class="steam"></span>
-			</div>
 		</section>
-		<section>
+		<section class="latest">
 			<div class="section-head">
-				<h2>{english ? "Recent posts" : "最近发布"}</h2>
+				<h2 class="club-title"><span>{english ? "Latest entries" : "最近更新"}</span></h2>
 				<a href={getRelativeLocaleUrl(locale, "/archive")}>
-					{english ? "All posts" : "全部文章"} <Icon name="lucide--arrow-right" size={16} />
+					{english ? "All posts" : "全部文章"} <Icon name="lucide--arrow-right" size={17} />
 				</a>
 			</div>
 			<Posts posts={posts.slice(0, 6)} />
@@ -45,75 +49,117 @@ const posts = await getPosts(locale);
 </Base>
 
 <style>
-	.intro {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 1.25rem;
-		padding: clamp(3rem, 7vh, 5rem) 0 clamp(4rem, 9vh, 6.5rem);
-	}
-
-	h1 {
-		font-size: clamp(3.4rem, 6.2vw, 4.6rem);
-		line-height: 1.12;
-		font-weight: 680;
-		letter-spacing: -0.05em;
-	}
-
-	h1 span { color: var(--accent); }
-	p { margin-top: 1rem; color: var(--secondary-color); font-size: 1.1rem; }
-
-	.desk {
-		width: 36%;
-		max-width: 20rem;
-		flex-shrink: 0;
+	.cover {
+		width: min(100%, 112.5rem);
 		position: relative;
-		margin-inline-end: 1.2%;
+		margin: 0 auto;
 	}
-	.desk img { width: 100%; image-rendering: pixelated; }
-	.steam, .steam::after {
-		position: absolute;
-		width: 0.75%;
-		height: 2.3%;
-		left: 79%;
-		bottom: 36%;
-		color: var(--weak-color);
-		background: currentColor;
-		box-shadow: 2px -2px, 2px -4px, 0 -6px, -2px -8px, -2px -10px, 0 -12px;
-		animation: drift 2.8s steps(5) infinite;
+	.scene {
+		position: relative;
+		padding-block: 4.625rem .5rem;
 	}
-	.steam::after {
+	.paper {
+		width: min(65%, 100% - 17.75rem);
+		margin-inline: auto 3.3%;
+	}
+	.paper :global(img) { display: block; width: 100%; }
+	:global([data-theme="light"]) .scene { background: #fffbf5; }
+	:global([data-theme="light"]) .scene::after {
 		content: "";
-		width: 100%;
-		height: 100%;
-		left: 450%;
-		bottom: 0;
-		animation-delay: -1.5s;
+		position: absolute;
+		inset: auto 0 -1px;
+		height: clamp(10px, 1.6vw, 28px);
+		background: var(--background-color);
+		clip-path: polygon(0 50%, 4% 29%, 6% 36%, 8% 21%, 16% 48%, 18% 40%, 21% 54%, 24% 40%, 27% 50%, 28% 42%, 31% 48%, 39% 14%, 45% 28%, 48% 18%, 53% 41%, 55% 34%, 62% 53%, 68% 27%, 71% 38%, 79% 24%, 81% 35%, 86% 25%, 91% 45%, 95% 22%, 100% 41%, 100% 100%, 0 100%);
 	}
-	@keyframes drift {
-		0% { opacity: .15; }
-		45% { opacity: .95; }
-		100% { transform: translateY(-10px); opacity: .1; }
+	.signature {
+		position: absolute;
+		left: var(--cover-inset);
+		top: 56%;
+		transform: translateY(-50%);
 	}
-	@media (prefers-reduced-motion: reduce) {
-		.steam, .steam::after { animation: none; }
+	h1 {
+		width: fit-content;
+		position: relative;
+		font: 700 clamp(4.2rem, 8.7vw, 9rem)/.95 var(--hand);
+		transform: rotate(-5deg);
 	}
-	.section-head, .section-head a {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: .45rem;
+	h1 :global(.notes) { position: absolute; right: -.48em; top: .14em; font-size: .28em; }
+	.swash { position: absolute; width: 106%; left: -1%; height: .24em; bottom: -.105em; color: var(--marker); z-index: -1; }
+	.signature :global(.contacts) {
+		/* Keep the space previously occupied by the subtitle. */
+		margin-top: calc(clamp(1.4rem, 2.4vw, 2.6rem) + clamp(1rem, 1.43vw, 1.4rem) * 1.65 + clamp(.9rem, 1.65vw, 1.7rem));
 	}
-	h2 { font-size: 1.32rem; letter-spacing: -.035em; font-weight: 650; }
-	.section-head { margin-bottom: .85rem; }
-	.section-head a { font-size: .9rem; color: var(--secondary-color); }
+	.latest { margin: clamp(2rem, 3vw, 3rem) auto 0; width: var(--page-width); }
+	.section-head, .section-head a { display: flex; align-items: center; justify-content: space-between; gap: .45rem; }
+	h2 { font-size: 1.52rem; }
+	.section-head { margin-bottom: 1.2rem; }
+	.section-head a { color: var(--secondary-color); font-size: .94rem; font-weight: 500; }
 	.section-head a:hover { color: var(--accent-text); }
 
-	@media (max-width: 640px) {
-		.intro { position: relative; display: block; padding: 3.2rem 0 3.5rem; }
-		h1 { font-size: clamp(1.875rem, 9.45vw, 3.4rem); }
-		.desk { position: absolute; right: 0; top: 2.3rem; width: 34%; max-width: 8rem; margin: 0; }
-		p { margin-top: 1.75rem; font-size: .97rem; }
-		h2 { font-size: 1.17rem; }
+	:global([data-theme="dark"]) .paper {
+		background: #eadfce;
+		isolation: isolate;
+		transform: rotate(-1.6deg);
+		clip-path: polygon(
+			0 4%, 4% 3%, 15% 4%, 25% 2%, 32% 4%, 43% 3%, 50% 4%, 88% 2%, 99.6% 3%,
+			100% 27%, 99.6% 50%, 100% 76%, 99.7% 97%, 77% 98%, 65% 97%, 40% 98%,
+			25% 97%, 13% 98%, 0 97%, .5% 71%, .1% 55%, .4% 54%, .2% 46%, .5% 29%
+		);
+	}
+	:global([data-theme="dark"]) .paper :global(img) { mix-blend-mode: multiply; }
+	/* Keep the tape outside the clipped paper edge. */
+	:global([data-theme="dark"]) .scene::after {
+		content: "";
+		position: absolute;
+		top: calc(3.75rem + min(1vw, 1.125rem));
+		left: 57%;
+		width: 13%;
+		height: 1.8125rem;
+		transform: rotate(4deg);
+		background: repeating-linear-gradient(45deg, #ffdd84cf 0 5px, #ffe8a7d1 5px 10px);
+		pointer-events: none;
+	}
+	@media (min-width: 761px) {
+		:global([data-theme="light"] .site-shell:has(> .home) > .site-head), :global([data-theme="light"]) .signature {
+			color: #312c39;
+			--accent: #eb596d;
+			--accent-text: #be384e;
+		}
+	}
+	@media (min-width: 761px) and (max-width: 1040px) {
+		.signature :global(.contacts) { gap: 1rem; }
+		.signature :global(.contacts a) { font-size: .83rem; }
+	}
+	@media (max-width: 760px) {
+		.scene { padding-block: 0; }
+		.paper { width: 100%; margin-inline: 0; }
+		:global([data-theme="dark"]) .paper { scale: .94; }
+		:global([data-theme="dark"]) .scene::after {
+			top: 1.65vw;
+			left: 39%;
+			width: 22%;
+			height: clamp(1.0625rem, 3.5vw, 1.5rem);
+		}
+		.signature {
+			position: relative;
+			inset: auto;
+			transform: none;
+			width: var(--page-width);
+			margin: 1rem auto 0;
+			color: var(--primary-color);
+			display: grid;
+			grid-template-columns: 1fr auto;
+			grid-template-rows: auto calc(.95rem + .92rem * 1.65);
+			align-items: center;
+		}
+		h1 { font-size: clamp(3.1rem, 14vw, 4.5rem); }
+		.signature :global(.contacts) { grid-column: 2; grid-row: 1 / 3; margin: 0; gap: .55rem; }
+		.signature :global(.contacts a) { justify-content: center; width: 2.3rem; height: 2.75rem; }
+		.signature :global(.contacts span) { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
+		.latest { margin-top: 2.25rem; }
+		.section-head { margin-bottom: .95rem; }
+		.section-head a { font-size: .875rem; }
+		h2 { font-size: 1.28rem; }
 	}
 </style>

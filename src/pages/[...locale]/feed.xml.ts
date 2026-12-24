@@ -29,8 +29,8 @@ export const GET: APIRoute = async ({ site, params }) => {
 			config.copyright.type === "CC0 1.0"
 				? "CC0 1.0 – No Rights Reserved"
 				: `${config.copyright.type} © ${config.copyright.year} ${config.author.name}`,
-		image: new URL("cup.png", site).toString(), // Feed image/logo
-		favicon: new URL("cup.png", site).toString(), // Feed favicon
+		image: new URL("notes.svg", site).toString(), // Feed image/logo
+		favicon: new URL("notes.svg", site).toString(), // Feed favicon
 		id: site!.toString(), // Unique feed identifier
 		link: site!.toString(), // Feed's associated website
 		stylesheet: "feed.xsl" // XSL stylesheet for feed

@@ -394,6 +394,17 @@
 .reading .markdown {
 	max-width: 44rem;
 }
+.reading .markdown::after {
+	content: "";
+	align-self: center;
+	width: 10rem;
+	height: 1.35rem;
+	margin-top: 1.5rem;
+	background:
+		url("/notes.svg") center / contain no-repeat,
+		linear-gradient(var(--remark-color), var(--remark-color)) left center / 38% 1px no-repeat,
+		linear-gradient(var(--remark-color), var(--remark-color)) right center / 38% 1px no-repeat;
+}
 .reading .markdown :is(h1, h2) {
 	font-size: 1.5em;
 }

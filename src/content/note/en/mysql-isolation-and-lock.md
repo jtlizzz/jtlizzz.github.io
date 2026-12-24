@@ -2,7 +2,7 @@
 title: MySQL Isolation Levels and Locking Mechanisms
 timestamp: 2025-08-25 12:55:00+00:00
 tags:
-  - MySQL
+  - Tech
 toc: true
 ---
 

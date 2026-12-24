@@ -1,14 +1,29 @@
 ---
+import { getCollection } from "astro:content";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import config from "$config";
 import ThemeSwitcher from "./ThemeSwitcher.astro";
 import i18nit from "$i18n";
 
-const { locale, title } = Astro.props;
+const { locale } = Astro.props;
 const t = i18nit(locale);
 const path = Astro.url.pathname.slice(getRelativeLocaleUrl(locale).replace(/\/$/, "").length).replace(/^\/|\/$/g, "");
 // Error pages are shared by both languages. Offer the other home page there.
 const alternatePath = path && path !== "404" && path !== "500" ? path : undefined;
+const [collection] = path.split("/");
+const languages = await Promise.all(
+	config.i18n.locales
+		.filter(target => target !== locale)
+		.map(async target => {
+			let destination = alternatePath;
+			if (Astro.params.id && (collection === "note" || collection === "jotting")) {
+				const id = `${target}/${Astro.params.id}`;
+				const translations = await getCollection(collection, entry => entry.id === id && !entry.data.draft);
+				if (!translations.length) destination = "archive";
+			}
+			return { target, href: getRelativeLocaleUrl(target, destination) };
+		})
+);
 const links = [
 	{ label: t("navigation.home"), href: undefined, active: path === "" },
 	{ label: locale === "en" ? "Writing" : "文章", href: "archive", active: /^(archive|note|jotting)(\/|$)/.test(path) },
@@ -17,17 +32,14 @@ const links = [
 ---
 
 <header class="site-head">
-	<a class="brand" href={getRelativeLocaleUrl(locale)}>
-		<img width="28" height="29" src="/cup.png" alt="" />{title}
-	</a>
 	<nav aria-label={locale === "en" ? "Main" : "主导航"}>
 		{links.map(link => (
 			<a href={getRelativeLocaleUrl(locale, link.href)} aria-current={link.active ? "page" : undefined}>{link.label}</a>
 		))}
 	</nav>
 	<div class="settings">
-		{config.i18n.locales.filter(target => target !== locale).map(target => (
-			<a href={getRelativeLocaleUrl(target, alternatePath)} lang={target} aria-label={i18nit(target)("language")}>
+		{languages.map(({ target, href }) => (
+			<a {href} lang={target} aria-label={i18nit(target)("language")}>
 				{target === "zh-cn" ? "中" : target.toUpperCase()}
 			</a>
 		))}

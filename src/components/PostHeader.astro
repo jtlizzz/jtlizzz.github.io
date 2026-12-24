@@ -15,7 +15,7 @@ const archive = getRelativeLocaleUrl(locale, "/archive");
 ---
 <header class="post-heading">
 	<a href={archive}><Icon name="lucide--arrow-left" size={16} />{locale === "en" ? "All posts" : "全部文章"}</a>
-	<h1>{data.title}</h1>
+	<h1><span>{data.title}</span></h1>
 	<div>
 		<time datetime={data.timestamp.toISOString()}>{Time.toDateString(data.timestamp).replaceAll("/", ".")}</time>
 		<span>{i18nit(locale)("read.words", { count: words })}</span>
@@ -34,5 +34,6 @@ const archive = getRelativeLocaleUrl(locale, "/archive");
 	}
 	.post-heading div { gap: .5rem 1.25rem; flex-wrap: wrap; }
 	h1 { font-size: clamp(1.65rem, 4.3vw, 2.55rem); line-height: 1.35; margin: 1rem 0 .7rem; letter-spacing: -.03em; }
+	h1 span { background: linear-gradient(transparent 84%, var(--marker) 84% 96%, transparent 96%); }
 	a:hover { color: var(--accent-text); }
 </style>

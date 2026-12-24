@@ -11,13 +11,23 @@ const { posts } = Astro.props;
 	{posts.map(post => (
 		<li data-series={"series" in post ? post.series : undefined} data-tags={JSON.stringify(post.tags ?? [])}>
 			<a href={post.url}>
+				<time datetime={post.timestamp.toISOString()}>{post.date.replaceAll("/", ".")}</time>
 				<span class="post-title">{post.title}</span>
-				<span class="post-meta">
-					{post.tags?.[0] && <span class="topic">{post.tags[0]}</span>}
-					<time datetime={post.timestamp.toISOString()}>{post.date.replaceAll("/", ".")}</time>
-				</span>
-				<Icon name="lucide--arrow-up-right" size={18} />
+				{post.tags?.[0] && <span class="topic">#{post.tags[0]}</span>}
+				<Icon name="lucide--arrow-right" size={18} />
 			</a>
 		</li>
 	))}
 </ul>
+
+<script>
+	for (const list of document.querySelectorAll<HTMLElement>(".posts")) {
+		for (const row of list.querySelectorAll("li")) {
+			const mark = () => list.style.setProperty("--note-y", `${row.offsetTop + row.offsetHeight / 2}px`);
+			row.addEventListener("pointerenter", event => {
+				if (event.pointerType !== "touch") mark();
+			});
+			row.addEventListener("focusin", mark);
+		}
+	}
+</script>

@@ -12,7 +12,7 @@ const missing = status === 404;
 
 <Base title={String(status)}>
 	<main>
-		<img class="pixel" src="/bug.png" width="58" height="58" alt="" />
+		<img src="/notes.svg" width="58" height="58" alt="" />
 		<h1>{status}<span>.</span></h1>
 		<p>{missing ? "没有找到这个页面" : "服务器遇到了问题"}</p>
 		<p lang="en">{missing ? "Page not found" : "Internal server error"}</p>

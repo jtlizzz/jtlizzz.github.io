@@ -2,7 +2,7 @@
 title: JVM里的GC机制
 timestamp: 2025-09-14 05:22:39+00:00
 tags:
-  - Java
+  - 技术
 toc: true
 ---
 

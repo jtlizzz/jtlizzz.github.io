@@ -1,5 +1,6 @@
 ---
 import config from "$config";
+import Notes from "$components/Notes.astro";
 import Base from "$layouts/Base.astro";
 import Posts from "$components/Posts.astro";
 import Icon from "$components/Icon.svelte";
@@ -24,7 +25,7 @@ const placeholder = english ? "Search titles or tags" : "搜索标题或标签";
 <Base {locale} {title}>
 	<main class="archive" data-collection={collection} data-size={pageSize}>
 		<div class="archive-heading">
-			<h1>{title}</h1>
+			<h1 class="club-title"><Notes /><span>{title}</span></h1>
 			<label>
 				<Icon name="lucide--search" size={17} />
 				<input type="search" aria-label={placeholder} {placeholder} />
@@ -71,7 +72,14 @@ const placeholder = english ? "Search titles or tags" : "搜索标题或标签";
 		const text = [row.querySelector(".post-title")!.textContent, ...tags].join(" ").toLowerCase();
 		return { row, text, tags };
 	});
-	const tags = new Set(params.getAll("tag").filter(tag => tag && [...buttons].some(b => b.dataset.tag === tag)));
+	function localizeTag(tag: string, locale: string) {
+		if (locale === "en" && tag === "技术") return "Tech";
+		if (locale === "zh-cn" && tag === "Tech") return "技术";
+		return tag;
+	}
+
+	const selectedTags = params.getAll("tag").map(tag => localizeTag(tag, document.documentElement.lang));
+	const tags = new Set(selectedTags.filter(tag => tag && [...buttons].some(b => b.dataset.tag === tag)));
 	let series = [...seriesButtons].find(b => b.dataset.series === params.get("series"))?.dataset.series;
 	let page = Math.max(1, Math.floor(Number(params.get("page"))) || 1);
 	search.value = params.get("q") ?? "";
@@ -106,7 +114,12 @@ const placeholder = english ? "Search titles or tags" : "搜索标题或标签";
 		if (page > 1) params.set("page", String(page));
 		if (query) params.set("q", search.value.trim());
 		history.replaceState(null, "", url);
-		for (const link of document.querySelectorAll<HTMLAnchorElement>(".settings a[lang]")) link.search = url.search;
+		for (const link of document.querySelectorAll<HTMLAnchorElement>(".settings a[lang]")) {
+			const alternate = new URL(url);
+			alternate.searchParams.delete("tag");
+			for (const tag of tags) alternate.searchParams.append("tag", localizeTag(tag, link.lang));
+			link.search = alternate.search;
+		}
 	}
 
 	for (const button of buttons) {
@@ -151,9 +164,10 @@ const placeholder = english ? "Search titles or tags" : "搜索标题或标签";
 	label {
 		color: var(--remark-color);
 		background-color: var(--block-color);
+		border: 1px solid var(--rule);
 		padding: .5rem .8rem;
 		gap: .65rem;
-		border-radius: .55rem;
+		border-radius: 2rem;
 		font-size: .9rem;
 	}
 	input { color: var(--primary-color); width: 11rem; min-width: 0; outline: none; }
@@ -166,12 +180,11 @@ const placeholder = english ? "Search titles or tags" : "搜索标题或标签";
 		font-size: .93rem;
 		color: var(--secondary-color);
 	}
-	.filters button[aria-pressed="true"], .filters button:hover { color: var(--accent-text); }
-	.filters button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: .45rem; }
+	.filters button:hover { color: var(--accent-text); }
 	nav:not([hidden]) { display: flex; justify-content: space-between; margin-top: 2rem; }
 	.filters button { padding-block: .2rem; }
 	section:not([hidden]) ~ section { margin-top: 2rem; }
-	h2 { font-size: 1.35rem; margin-bottom: .8rem; letter-spacing: -.03em; }
+	h2 { font: 700 2rem/1.25 var(--hand); margin-bottom: .65rem; }
 	@media (max-width: 480px) {
 		label, input { width: 100%; font-size: 1rem; }
 	}

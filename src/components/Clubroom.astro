@@ -1,0 +1,33 @@
+---
+import { Image } from "astro:assets";
+import aboutCover from "../assets/about-cover.png";
+import homeCover from "../assets/home-cover.png";
+
+interface Props {
+	locale: string;
+	page: "home" | "about";
+}
+const { locale, page } = Astro.props;
+const home = page === "home";
+const alt = {
+	home: {
+		en: "The five members of K-ON! walking together with their instruments",
+		zh: "《轻音少女》的五位部员带着乐器一起走路"
+	},
+	about: {
+		en: "Yui naps on an open book next to Azusa, a cup of tea, and a laptop",
+		zh: "唯趴在摊开的书上打盹，梓坐在茶杯和笔记本电脑旁"
+	}
+};
+---
+<Image
+	src={home ? homeCover : aboutCover}
+	alt={alt[page][locale === "en" ? "en" : "zh"]}
+	widths={home ? [440, 828, 1200, 1774] : [400, 800, 1200]}
+	sizes={home ? "(max-width: 760px) 100vw, (min-width: 1800px) 1200px, 67vw" : "(max-width: 440px) 80vw, 400px"}
+	quality={86}
+	format="webp"
+	loading="eager"
+	decoding="sync"
+	fetchpriority="high"
+/>

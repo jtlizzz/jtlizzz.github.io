@@ -2,7 +2,7 @@
 title: MySQL的隔离级别和锁机制
 timestamp: 2025-08-25 12:55:00+00:00
 tags:
-  - MySQL
+  - 技术
 toc: true
 ---
 

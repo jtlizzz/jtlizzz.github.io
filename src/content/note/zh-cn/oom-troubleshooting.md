@@ -2,7 +2,7 @@
 title: 一次OOM排查经历
 timestamp: 2026-01-25 00:00:00+00:00
 tags:
-  - Java
+  - 技术
 toc: true
 ---
 
