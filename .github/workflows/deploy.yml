@@ -18,6 +18,9 @@ jobs:
         uses: actions/checkout@v6
       - name: Install, build, and upload your site
         uses: withastro/action@v6
+        with:
+          # An empty collection can retain deleted posts in Astro's content cache.
+          cache-dir: node_modules/.astro/assets
 
   deploy:
     needs: build
