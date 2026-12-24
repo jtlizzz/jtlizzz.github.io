@@ -1,6 +1,6 @@
 import siteConfig from "./src/lib/config";
 
-const authorName = "gittau";
+const authorName = "giitau";
 const config = siteConfig({
 	title: authorName,
 	author: {
